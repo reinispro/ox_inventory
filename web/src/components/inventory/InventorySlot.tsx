@@ -1,3 +1,12 @@
+// InventorySlot.tsx — RPRO DEV Nexus HUD
+// Changes from original:
+//   • handleContext now dispatches closeTooltip() and clears the tooltip timer
+//     BEFORE opening the context menu, so the tooltip never overlaps the menu.
+//   • Everything else is identical to the original.
+//
+// PLACE THIS FILE at:
+//   ox_inventory-main/web/src/components/inventory/InventorySlot.tsx
+
 import React, { useCallback, useRef } from 'react';
 import { DragSource, Inventory, InventoryType, Slot, SlotWithItem } from '../../typings';
 import { useDrag, useDragDropManager, useDrop } from 'react-dnd';
@@ -105,8 +114,16 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
 
   const handleContext = (event: React.MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
-    if (inventoryType !== 'player' || !isSlotWithItem(item)) return;
 
+    // FIX: close tooltip and cancel any pending tooltip timer BEFORE opening
+    // the context menu, so the tooltip never renders on top of the menu.
+    dispatch(closeTooltip());
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    if (inventoryType !== 'player' || !isSlotWithItem(item)) return;
     dispatch(openContextMenu({ item, coords: { x: event.clientX, y: event.clientY } }));
   };
 

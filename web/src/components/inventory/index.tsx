@@ -1,7 +1,19 @@
+// index.tsx (inventory) — RPRO DEV Nexus HUD
+// Changes from original:
+//   • Imports InventoryPockets (new component)
+//   • Adds <InventoryPockets /> as FIRST child inside inventory-wrapper
+//     → renders the left sidebar showing slots 1-5 vertically
+//   • <InventoryHotbar /> remains OUTSIDE the wrapper (after </Fade>)
+//     so it keeps its original bottom-row toggle behaviour — DO NOT move it inside.
+//
+// PLACE THIS FILE at:
+//   ox_inventory-main/web/src/components/inventory/index.tsx
+
 import React, { useState } from 'react';
 import useNuiEvent from '../../hooks/useNuiEvent';
 import InventoryControl from './InventoryControl';
 import InventoryHotbar from './InventoryHotbar';
+import InventoryPockets from './InventoryPockets';
 import { useAppDispatch } from '../../store';
 import { refreshSlots, setAdditionalMetadata, setupInventory } from '../../store/inventory';
 import { useExitListener } from '../../hooks/useExitListener';
@@ -44,6 +56,8 @@ const Inventory: React.FC = () => {
     <>
       <Fade in={inventoryVisible}>
         <div className="inventory-wrapper">
+          {/* Pockets sidebar: always-visible left column showing slots 1-5 */}
+          <InventoryPockets />
           <LeftInventory />
           <InventoryControl />
           <RightInventory />
@@ -51,6 +65,7 @@ const Inventory: React.FC = () => {
           <InventoryContext />
         </div>
       </Fade>
+      {/* Hotbar stays OUTSIDE wrapper — keeps toggle/auto-hide at screen bottom */}
       <InventoryHotbar />
     </>
   );

@@ -1,111 +1,192 @@
-$mainColor: #22232c;
-$textColor: #c1c2c5;
-$mainFont: Roboto;
+// ============================================================
+//  OX INVENTORY — NEXUS HUD  v4
+//  RPRO DEV · Dark Zinc / Emerald Theme
+//  Drop-in replacement for web/src/index.scss
+//  All original class names preserved.
+// ============================================================
 
-$secondaryColor: rgba(12, 12, 12, 0.4);
-$secondaryColorHighlight: #33343f;
-$secondaryColorLight: rgba(0, 0, 0, 0.5);
-$secondaryColorDark: rgba(12, 12, 12, 0.8);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
+// ── Design tokens ──────────────────────────────────────────
+$bg:          #09090b;
+$surface-1:   #18181b;
+$surface-2:   #1f1f23;
+$surface-3:   #27272a;
+$border:      #27272a;
+$border-hover:#3f3f46;
+$border-act:  rgba(16,185,129,.45);
+$brand:       #047857;
+$brand-mid:   #059669;
+$brand-hi:    #34d399;
+$glow:        rgba(16,185,129,.25);
+$text:        #fafafa;
+$text-sec:    #a1a1aa;
+$text-muted:  #71717a;
+$danger:      #f87171;
+$warning:     #fbbf24;
+$radius:      16px;
+$radius-sm:   10px;
+$mainFont:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$titleFont:   'Space Grotesk', 'Inter', sans-serif;
+$shadow:      0 0 0 1px rgba(255,255,255,.03), 0 25px 50px -12px rgba(0,0,0,.60);
+
+// ── Grid geometry ───────────────────────────────────────────
 $gridCols: 5;
 $gridRows: 5;
 $gridSize: 10.2vh;
-$gridGap: 2px;
+$gridGap:  2px;
 $containerSize: calc(#{$gridRows} * #{$gridSize + 0.22vh} + #{$gridRows} * #{$gridGap});
+
+// ── Reset ───────────────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
-    'Helvetica Neue', sans-serif;
+  font-family: $mainFont;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   height: 100vh;
   background: none !important;
   overflow: hidden !important;
   user-select: none;
+  color: $text;
 }
-
-#root {
-  height: 100%;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
-}
-
-::-webkit-scrollbar {
-  display: none;
-}
-
-p {
-  margin: 0;
-  padding: 0;
-  font-family: $mainFont;
-}
-
+#root { height: 100%; }
+::-webkit-scrollbar { display: none; }
+p { margin: 0; padding: 0; font-family: $mainFont; }
 input[type='number']::-webkit-inner-spin-button,
-input[type='number']::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
+input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; }
+.app-wrapper { height: 100%; width: 100%; color: $text; }
+button:active { transform: translateY(1px) !important; }
+
+// ── Shared panel ─────────────────────────────────────────────
+%panel {
+  background: $surface-1;
+  border: 1px solid $border;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  position: relative;
+
+  // Emerald hairline at top edge
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 20px; right: 20px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(16,185,129,.35), transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  // Scan-line texture (no backdrop-filter — CEF safe)
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,.016) 2px, rgba(0,0,0,.016) 4px
+    );
+    pointer-events: none;
+    border-radius: $radius;
+    z-index: 0;
+  }
 }
 
-.app-wrapper {
-  height: 100%;
-  width: 100%;
-  color: white;
-}
-
+// ══════════════════════════════════════════════════════════════
+//  CONTEXT MENU
+//  z-index 9002 — ABOVE tooltip (9001). Must stay higher.
+// ══════════════════════════════════════════════════════════════
 .context-menu-list {
   min-width: 200px;
-  background-color: $mainColor;
-  color: $textColor;
-  padding: 4px;
-  border-color: rgba(0, 0, 0, 0.2);
-  border-style: inset;
-  border-width: 1px;
-  border-radius: 4px;
+  background: $surface-1;
+  color: $text-sec;
+  padding: 6px;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
   outline: none;
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  z-index: 9002;
+  box-shadow: $shadow;
 }
 
 .context-menu-item {
-  padding: 8px;
-  border-radius: 4px;
-  background-color: transparent;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: transparent;
   outline: none;
   border: none;
-  color: $textColor;
+  color: $text-sec;
+  font-family: $mainFont;
+  font-size: 13px;
+  font-weight: 500;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  &:active {
-    transform: none;
-  }
-  &:hover {
-    background-color: $secondaryColorHighlight;
-    cursor: pointer;
-  }
+  transition: background 150ms ease, color 150ms ease;
+  cursor: pointer;
+
+  &:active { transform: none; }
+  &:hover { background: $surface-3; color: $text; }
 }
 
-.tooltip-description {
-  padding-top: 5px;
+// ══════════════════════════════════════════════════════════════
+//  TOOLTIP  — z-index 9001, BELOW context menu
+// ══════════════════════════════════════════════════════════════
+.tooltip-wrapper {
+  pointer-events: none;
+  display: flex;
+  background: $surface-1;
+  width: 210px;
+  min-width: 210px;
+  padding: 12px;
+  flex-direction: column;
+  gap: 6px;
+  color: $text-sec;
+  font-family: $mainFont;
+  border-radius: $radius-sm;
+  border: 1px solid $border;
+  z-index: 9001;
+  box-shadow: $shadow;
+
+  p { font-size: 12px; font-weight: 400; line-height: 1.5; }
 }
 
-.tooltip-markdown > p {
-  margin: 0;
+.tooltip-header-wrapper {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  p { font-family: $titleFont; font-size: 14px; font-weight: 600; color: $text; }
 }
 
-button:active {
-  transform: translateY(3px);
+.tooltip-description { padding-top: 4px; }
+.tooltip-markdown > p { margin: 0; }
+
+.tooltip-crafting-duration {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  svg { padding-right: 4px; fill: $brand-hi; }
+  p { font-size: 13px; color: $brand-hi; font-family: $titleFont; font-weight: 500; }
 }
 
+.tooltip-ingredients { padding-top: 4px; }
+.tooltip-ingredient {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  img { width: 28px; height: 28px; padding-right: 6px; image-rendering: -webkit-optimize-contrast; }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DRAG PREVIEW  — z-index 9999, always on top of everything
+// ══════════════════════════════════════════════════════════════
 .item-drag-preview {
   width: 7.7vh;
   height: 7.7vh;
-  z-index: 1;
+  z-index: 9999;
   position: fixed;
   pointer-events: none;
   top: 0;
@@ -116,169 +197,353 @@ button:active {
   image-rendering: -webkit-optimize-contrast;
   will-change: transform;
   backface-visibility: hidden;
+  border-radius: $radius-sm;
 }
 
 body.inv-dragging {
   cursor: grabbing;
-
-  // don't trigger the hover tooltip mid-drag; the slot itself stays a drop target
-  .item-slot-wrapper {
-    pointer-events: none;
-  }
+  .item-slot-wrapper { pointer-events: none; }
 }
 
+// ══════════════════════════════════════════════════════════════
+//  INVENTORY WRAPPER
+// ══════════════════════════════════════════════════════════════
 .inventory-wrapper {
   display: flex;
   flex-direction: row;
   justify-content: center;
   align-items: center;
   height: 100%;
-
-  gap: 20px;
+  gap: 10px;
+  position: relative;
 }
 
+// ══════════════════════════════════════════════════════════════
+//  POCKETS SIDEBAR
+//  InventoryPockets.tsx renders real <InventorySlot> components
+//  here so drag-and-drop and right-click work identically to the
+//  main grid. We just need to give each .inventory-slot a fixed
+//  size — normally the CSS grid provides that, but this is a
+//  flex-column container so we set it explicitly.
+// ══════════════════════════════════════════════════════════════
+.inventory-pockets {
+  @extend %panel;
+  display: flex;
+  flex-direction: column;
+  gap: $gridGap;
+  padding: 10px;
+
+  // Give each InventorySlot its dimensions inside the flex column
+  .inventory-slot {
+    width: $gridSize;
+    height: $gridSize;
+    flex-shrink: 0;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  LEFT GRID: hide slots 1-5 (they are shown in pockets sidebar)
+//
+//  .inventory-pockets + .inventory-grid-wrapper targets ONLY the
+//  left inventory grid (the one immediately after the pockets panel).
+//  display:none removes them from grid flow so slots 6-25 start
+//  from the top-left of the grid automatically.
+// ══════════════════════════════════════════════════════════════
+.inventory-pockets + .inventory-grid-wrapper .inventory-grid-container .inventory-slot:nth-child(-n+5) {
+  display: none;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  HOTBAR  — bottom horizontal strip, fixed, centered
+//
+//  FIX: SlideUp sets transform:translateY() which WIPES the
+//  translateX(-50%) centering. Override every transition state
+//  inside .hotbar-container to keep BOTH transforms active.
+// ══════════════════════════════════════════════════════════════
+.hotbar-container {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: center;
+  position: fixed;
+  bottom: 2vh;
+  left: 50%;
+  transform: translateX(-50%);   // base centered state
+  background: $surface-1;
+  border: 1px solid $border;
+  border-radius: 14px;
+  padding: 5px;
+  box-shadow: $shadow;
+  z-index: 500;
+
+  // Override SlideUp transition classes to combine translateX(-50%) with translateY
+  // Without this, SlideUp's transform replaces translateX(-50%) and the hotbar
+  // slides in from the left edge instead of the center.
+  &.transition-slide-up-enter {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px);
+  }
+  &.transition-slide-up-enter-active {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    transition: transform 200ms ease, opacity 200ms ease;
+  }
+  &.transition-slide-up-exit {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  &.transition-slide-up-exit-active {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px);
+    transition: transform 180ms ease, opacity 180ms ease;
+  }
+}
+
+.hotbar-item-slot {
+  width: $gridSize;
+  height: $gridSize;
+  background-color: $surface-2;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 68%;
+  image-rendering: -webkit-optimize-contrast;
+  border-radius: $radius-sm;
+  border: 1px solid $border;
+  position: relative;
+  color: $text-sec;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+
+  &:hover {
+    border-color: $border-act;
+    box-shadow: 0 0 8px $glow;
+  }
+}
+
+.hotbar-slot-header-wrapper {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  CONTROL COLUMN
+//  Use / Give = text labels (uppercase, compact)
+//  Close = X icon only (font-size:0 hides locale text)
+// ══════════════════════════════════════════════════════════════
 .inventory-control {
   display: flex;
 
   .inventory-control-wrapper {
+    @extend %panel;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 5px;
     justify-content: center;
     align-items: center;
+    padding: 14px 10px;
+    min-width: 84px;   // wide enough for "99,999"
   }
 
   .inventory-control-input {
-    transition: 200ms;
-    padding: 16px 8px;
-    border-radius: 2.5%;
-    font-family: $mainFont;
-    font-size: 16px;
+    width: 78px;          // fits "99,999" at Space Grotesk 700
+    padding: 8px 4px;
+    border-radius: 8px;
+    font-family: $titleFont;
+    font-size: 15px;
+    font-weight: 700;
     text-align: center;
     outline: none;
-    border: none;
-    color: #fff;
-    background-color: $secondaryColor;
+    border: 1px solid $border-hover;
+    color: $text;
+    background: $surface-3;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+
     &:focus-within {
-      background-color: $secondaryColorDark;
+      border-color: $border-act;
+      box-shadow: 0 0 0 2px rgba(16,185,129,.1);
     }
   }
 
+  // Shared button base
   .inventory-control-button {
-    font-size: 14px;
-    color: #fff;
-    background-color: $secondaryColor;
-    transition: 200ms;
-    padding: 12px 8px;
-    border-radius: 2.5%;
-    border: none;
-    text-transform: uppercase;
-    font-family: $mainFont;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    font-weight: 500;
-    &:hover {
-      background-color: $secondaryColorDark;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid $border;
+    background: $surface-2;
+    cursor: pointer;
+    transition: all 180ms ease;
+
+    // USE and GIVE — text label style
+    font-family: $mainFont;
+    font-size: 11px;
+    font-weight: 600;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+
+    &.btn-use:hover {
+      border-color: $border-act;
+      background: rgba(16,185,129,.06);
+      color: $brand-hi;
+    }
+
+    &.btn-give:hover {
+      border-color: $border-hover;
+      background: $surface-3;
+      color: $text;
+    }
+
+    // CLOSE — icon only, hide locale text
+    &.btn-close {
+      font-size: 0;        // hides "Close" locale text
+      color: transparent;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+
+      svg {
+        width: 16px;
+        height: 16px;
+        stroke: $text-muted;
+        fill: none;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+        transition: stroke 180ms ease;
+      }
+
+      &:hover {
+        border-color: rgba(248,113,113,.45);
+        background: rgba(248,113,113,.06);
+        svg { stroke: $danger; }
+      }
     }
   }
 }
 
+// ══════════════════════════════════════════════════════════════
+//  INFO BUTTON  — fixed top-right, always above panels
+// ══════════════════════════════════════════════════════════════
+.useful-controls-button {
+  position: fixed !important;
+  top: 14px !important;
+  right: 14px !important;
+  bottom: auto !important;
+  z-index: 9003 !important;
+  width: 34px !important;
+  height: 34px !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  fill: $text-muted;
+  background: $surface-2 !important;
+  border: 1px solid $border !important;
+  border-radius: 9px !important;
+  transition: all 180ms ease !important;
+  cursor: pointer;
+
+  svg { width: 1.1em; height: 1.1em; }
+
+  &:hover {
+    background: $surface-3 !important;
+    border-color: $border-hover !important;
+    fill: $text-sec;
+  }
+}
+
+.useful-controls-exit-button {
+  position: absolute !important;
+  right: 12px !important;
+  top: 12px !important;
+  border-radius: 6px !important;
+  color: $text-muted !important;
+  border: 1px solid $border !important;
+  background: transparent !important;
+  width: 28px !important;
+  height: 28px !important;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  USEFUL CONTROLS DIALOG
+// ══════════════════════════════════════════════════════════════
 .useful-controls-dialog {
-  background-color: $mainColor;
+  background: $surface-1;
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  color: $textColor;
-  width: 450px;
+  color: $text-sec;
+  width: 460px;
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  border-radius: 4px;
+  padding: 20px;
+  border-radius: $radius;
+  border: 1px solid $border;
   gap: 16px;
+  box-shadow: $shadow;
+  z-index: 9004;
 }
 
-.useful-controls-dialog-overlay {
-  background-color: rgba(0, 0, 0, 0.5);
-}
+.useful-controls-dialog-overlay { background: rgba(0,0,0,.55); }
 
 .useful-controls-dialog-title {
   display: flex;
   width: 100%;
   justify-content: space-between;
   align-items: center;
-  font-size: 18px;
+  font-family: $titleFont;
+  font-size: 16px;
+  font-weight: 600;
+  color: $text;
 }
 
 .useful-controls-dialog-close {
-  width: 25px;
-  height: 25px;
+  width: 28px; height: 28px;
   padding: 6px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 4px;
-  fill: $textColor;
-  &:hover {
-    background-color: $secondaryColorHighlight;
-    cursor: pointer;
-  }
+  display: flex; justify-content: center; align-items: center;
+  border-radius: 6px;
+  fill: $text-muted;
+  transition: all 150ms ease;
+  cursor: pointer;
+  &:hover { background: $surface-3; fill: $text; }
 }
 
-.useful-controls-content-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
+.useful-controls-content-wrapper { display: flex; flex-direction: column; gap: 12px; }
+.divider { width: 100%; height: 1px; background: $border; }
 
-.divider {
-  width: 100%;
-  height: 1px;
-  background-color: rgba(255, 255, 255, 0.12);
-}
-
-.useful-controls-button {
-  position: absolute !important;
-  bottom: 25px;
-  right: 25px;
-  transition: 200ms !important;
-  border: none;
-  color: white;
-  width: 52px;
-  height: 52px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  fill: white;
-  border-radius: 5% !important;
-  background-color: $secondaryColor !important;
-  &:hover {
-    background-color: $secondaryColorDark !important;
-    cursor: pointer;
-  }
-}
-
-.useful-controls-exit-button {
-  position: absolute !important;
-  right: 8px;
-  top: 8px;
-  border-radius: 2.5% !important;
-  color: grey !important;
-}
-
-// Dialog is used fro useful controls window
-
-// inventory grids
+// ══════════════════════════════════════════════════════════════
+//  INVENTORY GRID PANELS
+//  CRITICAL: overflow intentionally NOT set to hidden —
+//   • overflow:hidden clips slot hover glows at panel edges
+//   • It also creates stacking contexts trapping drag preview,
+//     tooltip, and context menu z-indexes
+// ══════════════════════════════════════════════════════════════
 .inventory-grid-wrapper {
+  @extend %panel;
   display: flex;
   flex-direction: column;
   gap: calc($gridGap * 2);
+  padding: 14px;
 }
+
 .inventory-grid-header-wrapper {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  align-items: baseline;
+
   p {
-    font-size: 16px;
+    font-family: $titleFont;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    &:first-child { color: $text; }
+    &:last-child  { color: $brand-hi; font-size: 12px; }
   }
 }
 
@@ -291,30 +556,58 @@ body.inv-dragging {
   overflow-y: scroll;
 }
 
-// inventory slots
-.inventory-slot {
-  background-color: $secondaryColor;
-  background-repeat: no-repeat;
-  background-position: center;
-  border-radius: 2.5%;
-  image-rendering: -webkit-optimize-contrast;
-  position: relative;
-  background-size: 7vh;
-  color: $textColor;
-  border-color: rgba(0, 0, 0, 0.2);
-  border-style: inset;
-  border-width: 1px;
+// ── Weight bar ───────────────────────────────────────────────
+.weight-bar {
+  background: $surface-3;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  > div { transition: background .3s ease, width .3s ease; }
 }
 
+.durability-bar {
+  height: 2px;
+  background: rgba(0,0,0,.4);
+  overflow: hidden;
+  > div { transition: background .3s ease, width .3s ease; }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  INVENTORY SLOTS
+//  CRITICAL: NO z-index on hover — z-index creates a stacking
+//  context that renders the slot above FloatingPortal overlays
+//  (context menu, tooltip). Without it those overlays are always
+//  on top because they render directly to document.body.
+//
+//  CRITICAL: NO transform:scale on hover — creates a stacking
+//  context that traps position:fixed drag previews underneath.
+// ══════════════════════════════════════════════════════════════
+.inventory-slot {
+  background-color: $surface-2;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 68%;
+  image-rendering: -webkit-optimize-contrast;
+  border-radius: $radius-sm;
+  border: 1px solid $border;
+  position: relative;
+  color: $text-sec;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+
+  &:hover {
+    border-color: $border-act;
+    box-shadow: 0 0 0 1px rgba(16,185,129,.12), 0 0 16px rgba(16,185,129,.14);
+    // NO z-index — would place this slot above FloatingPortal menus
+    // NO transform:scale — would trap fixed drag preview underneath
+  }
+}
+
+// ── Slot label bar ────────────────────────────────────────────
 .inventory-slot-label-box {
-  background-color: $mainColor;
-  color: $textColor;
-  text-align: center;
-  border-bottom-left-radius: 0.25vh;
-  border-bottom-right-radius: 0.25vh;
-  border-top-color: rgba(0, 0, 0, 0.2);
-  border-top-style: inset;
-  border-top-width: 1px;
+  background: rgba($bg, .85);
+  border-top: 1px solid rgba(16,185,129,.08);
+  border-bottom-left-radius:  calc($radius-sm - 1px);
+  border-bottom-right-radius: calc($radius-sm - 1px);
 }
 
 .inventory-slot-label-text {
@@ -322,39 +615,38 @@ body.inv-dragging {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 2px 3px;
-  font-weight: 400;
+  padding: 2px 5px;
   font-family: $mainFont;
-  font-size: 12px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .03em;
+  color: $text-muted;
 }
 
+// ── Slot number badge (hotbar 1-5) ────────────────────────────
 .inventory-slot-number {
-  background-color: white;
-  color: black;
-  height: 12px;
-  border-top-left-radius: 0.25vh;
-  border-bottom-right-radius: 0.25vh;
-  padding: 3px;
-  font-size: 12px;
-  font-family: $mainFont;
+  background: linear-gradient(135deg, $brand-mid, $brand-hi);
+  color: rgba(0,0,0,.8);
+  height: 14px;
+  border-top-left-radius:    calc($radius-sm - 1px);
+  border-bottom-right-radius: 5px;
+  padding: 2px 5px;
+  font-family: $titleFont;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
+// ── Slot content wrappers ─────────────────────────────────────
 .item-slot-wrapper {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  p {
-    font-size: 12px;
-  }
+  p { font-size: 11px; font-family: $titleFont; font-weight: 500; }
 }
 
-.item-slot-header-wrapper {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-}
-
+.item-slot-header-wrapper { display: flex; flex-direction: row; justify-content: flex-end; }
 .item-hotslot-header-wrapper {
   @extend .item-slot-header-wrapper;
   justify-content: space-between !important;
@@ -365,10 +657,9 @@ body.inv-dragging {
   flex-direction: row;
   align-self: flex-end;
   padding: 3px;
-  gap: 3px;
-  p {
-    font-size: 12px;
-  }
+  gap: 2px;
+  color: $text-muted;
+  p { font-size: 10px; font-family: $titleFont; font-weight: 500; }
 }
 
 .item-slot-currency-wrapper {
@@ -377,10 +668,7 @@ body.inv-dragging {
   justify-content: flex-end;
   align-items: center;
   padding-right: 3px;
-  p {
-    font-size: 14px;
-    text-shadow: 0.1vh 0.1vh 0 rgba(0, 0, 0, 0.7);
-  }
+  p { font-size: 13px; font-family: $titleFont; font-weight: 600; color: $brand-hi; text-shadow: 0 1px 0 rgba(0,0,0,.7); }
 }
 
 .item-slot-price-wrapper {
@@ -388,123 +676,35 @@ body.inv-dragging {
   flex-direction: row;
   justify-content: flex-end;
   padding-right: 3px;
-  p {
-    font-size: 14px;
-    text-shadow: 0.1vh 0.1vh 0 rgba(0, 0, 0, 0.7);
-  }
+  p { font-size: 13px; font-family: $titleFont; font-weight: 600; text-shadow: 0 1px 0 rgba(0,0,0,.7); }
 }
 
-.tooltip-wrapper {
-  pointer-events: none;
-  display: flex;
-  background-color: $mainColor;
-  width: 200px;
-  padding: 8px;
-  flex-direction: column;
-  min-width: 200px;
-  color: $textColor;
-  font-family: $mainFont;
-  border-radius: 4px;
-  border-color: rgba(0, 0, 0, 0.2);
-  border-style: inset;
-  border-width: 1px;
-  p {
-    font-size: 12px;
-    font-weight: 400;
-  }
-}
-
-.tooltip-header-wrapper {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  p {
-    font-size: 15px;
-    font-weight: 400;
-  }
-}
-
-.tooltip-crafting-duration {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  svg {
-    padding-right: 3px;
-  }
-  p {
-    font-size: 14px;
-  }
-}
-
-.tooltip-ingredients {
-  padding-top: 5px;
-}
-
-.tooltip-ingredient {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  img {
-    width: 28px;
-    height: 28px;
-    padding-right: 5px;
-  }
-}
-
-// hotbar
-.hotbar-container {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  justify-content: center;
-  width: 100%;
-  position: absolute;
-  bottom: 2vh;
-}
-
-.hotbar-item-slot {
-  @extend .inventory-slot;
-  width: $gridSize;
-  height: $gridSize;
-}
-
-.hotbar-slot-header-wrapper {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-}
-
-// item notifications
-
+// ── Item notifications ─────────────────────────────────────────
 .item-notification-container {
   display: flex;
   overflow-x: scroll;
   flex-wrap: nowrap;
-  gap: 2px;
+  gap: 3px;
   position: absolute;
   bottom: 20vh;
   left: 50%;
   width: 100%;
-  margin-left: calc(50% - calc($gridSize/2));
+  margin-left: calc(50% - calc($gridSize / 2));
   transform: translate(-50%);
+  z-index: 500;
 }
 
 .item-notification-action-box {
   width: 100%;
-  color: $textColor;
-  background-color: $secondaryColor;
+  color: $brand-hi;
+  background: $surface-2;
+  border: 1px solid $border-act;
   text-transform: uppercase;
   text-align: center;
-  border-top-left-radius: 0.25vh;
-  border-top-right-radius: 0.25vh;
+  border-top-left-radius:  calc($radius-sm - 1px);
+  border-top-right-radius: calc($radius-sm - 1px);
   font-family: $mainFont;
-  p {
-    font-size: 11px;
-    padding: 2px;
-    font-weight: 600;
-  }
+  p { font-size: 10px; padding: 2px 3px; font-weight: 600; letter-spacing: .05em; }
 }
 
 .item-notification-item-box {
@@ -513,52 +713,14 @@ body.inv-dragging {
   width: $gridSize;
 }
 
-.durability-bar {
-  background: rgba(0, 0, 0, 0.5);
-  height: 3px;
-  overflow: hidden;
-}
-
-.weight-bar {
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px inset rgba(0, 0, 0, 0.1);
-  height: 0.8vh;
-  border-radius: 5%;
-  overflow: hidden;
-}
-
-.transition-fade-enter {
-  opacity: 0;
-}
-
-.transition-fade-enter-active {
-  opacity: 1;
-  transition: opacity 200ms;
-}
-
-.transition-fade-exit {
-  opacity: 1;
-}
-
-.transition-fade-exit-active {
-  opacity: 0;
-  transition: opacity 200ms;
-}
-
-.transition-slide-up-enter {
-  transform: translateY(200px);
-}
-
-.transition-slide-up-enter-active {
-  transform: translateY(0px);
-  transition: all 200ms;
-}
-
-.transition-slide-up-exit {
-  transform: translateY(0px);
-}
-
-.transition-slide-up-exit-active {
-  transform: translateY(200px);
-  transition: all 200ms;
-}
+// ── Transitions ────────────────────────────────────────────────
+.transition-fade-enter         { opacity: 0; transform: scale(.985); }
+.transition-fade-enter-active  { opacity: 1; transform: scale(1); transition: opacity 200ms ease, transform 200ms ease; }
+.transition-fade-exit          { opacity: 1; transform: scale(1); }
+.transition-fade-exit-active   { opacity: 0; transform: scale(.985); transition: opacity 200ms ease, transform 200ms ease; }
+.transition-slide-up-enter     { transform: translateY(20px); opacity: 0; }
+.transition-slide-up-enter-active { transform: translateY(0); opacity: 1; transition: transform 220ms ease, opacity 220ms ease; }
+.transition-slide-up-exit      { transform: translateY(0); opacity: 1; }
+.transition-slide-up-exit-active  { transform: translateY(20px); opacity: 0; transition: transform 200ms ease, opacity 200ms ease; }
+// Note: .hotbar-container overrides the slide-up classes above (see hotbar section)
+// to keep translateX(-50%) active throughout the animation.
